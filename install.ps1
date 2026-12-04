@@ -9,7 +9,8 @@
 #    1. downloads GitWrapper to %USERPROFILE%\.gitwrapper (git clone, or a
 #       .zip when git is missing). If it is already there, it is updated.
 #    2. registers it with cmd.exe (AutoRun registry value, current user only)
-#    3. adds the shorthands to Git Bash (~/.bashrc) if Git Bash is installed
+#    3. adds the shorthands to Git Bash (~/.bashrc) if Git Bash is installed,
+#       and to ~/.zshrc if zsh is installed in Git Bash too
 #
 #  Run it again at any time to update. To remove GitWrapper:
 #      irm https://raw.githubusercontent.com/humafyre/GitWrapper/main/uninstall.ps1 | iex
@@ -22,6 +23,7 @@
 #      GITWRAPPER_REF        branch or tag         (default: main)
 #      GITWRAPPER_SKIP_CMD   1 = do not set up cmd.exe
 #      GITWRAPPER_SKIP_BASH  1 = do not set up Git Bash
+#      GITWRAPPER_SKIP_ZSH   1 = do not set up zsh (in Git Bash)
 # =============================================================================
 
 # Everything runs inside this script block: nothing leaks into your PowerShell

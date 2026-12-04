@@ -5,8 +5,8 @@
 #
 #      irm https://raw.githubusercontent.com/humafyre/GitWrapper/main/uninstall.ps1 | iex
 #
-#  Removes the cmd.exe AutoRun entry, the Git Bash ~/.bashrc block and the
-#  %USERPROFILE%\.gitwrapper folder. Your personal shorthand files
+#  Removes the cmd.exe AutoRun entry, the Git Bash ~/.bashrc / ~/.zshrc
+#  blocks and the %USERPROFILE%\.gitwrapper folder. Your personal shorthand files
 #  (.gitwrapper_aliases.doskey / .gitwrapper_aliases.sh) are kept.
 #
 #  If you installed to another folder, set $env:GITWRAPPER_DIR first.

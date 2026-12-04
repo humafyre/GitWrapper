@@ -1,13 +1,14 @@
 # shellcheck shell=bash
 # =============================================================================
-#  GitWrapper - git shorthands for Bash / Git Bash
+#  GitWrapper - git shorthands for Bash / Git Bash and zsh
 #
-#  Sourced from ~/.bashrc (the line is added by bash/register.sh).
-#  Defines short aliases for common git commands - the same names as the
-#  Windows cmd.exe version - and hooks git's tab-completion up to them.
+#  Sourced from ~/.bashrc and ~/.zshrc (the lines are added by
+#  bash/register.sh). Defines short aliases for common git commands - the same
+#  names as the Windows cmd.exe version - and hooks git's tab-completion up to
+#  them.
 #
-#  Git Bash already shows the current branch in its prompt, so the prompt is
-#  left untouched.
+#  The prompt is left untouched: Git Bash already shows the current branch,
+#  and zsh users usually have a prompt theme of their own.
 #
 #  Type "ghelp" to list all shorthands ("ghelp push" lists only matching ones).
 # =============================================================================
@@ -16,7 +17,11 @@
 case $- in *i*) ;; *) return 0 ;; esac
 
 # Full path of this file; ghelp reads the shorthands from it.
-_GITWRAPPER_ALIASES="${BASH_SOURCE[0]:-$0}"
+if [ -n "${ZSH_VERSION:-}" ]; then
+  _GITWRAPPER_ALIASES="${(%):-%x}"
+else
+  _GITWRAPPER_ALIASES="${BASH_SOURCE[0]:-$0}"
+fi
 case "$_GITWRAPPER_ALIASES" in /*) ;; *) _GITWRAPPER_ALIASES="$PWD/$_GITWRAPPER_ALIASES" ;; esac
 
 # --- General -----------------------------------------------------------------
@@ -91,9 +96,16 @@ alias gt='git tag'
 # =============================================================================
 #  Tab completion for the shorthands (e.g. "gco fe<TAB>" -> "gco feature")
 # =============================================================================
-# Bash only (zsh can source this file for the aliases, but not this part).
-# Git Bash loads git's completion script before ~/.bashrc. On Linux / macOS it
-# is usually loaded lazily, so load it now if it is not there yet.
+# zsh: an alias is completed like the command it stands for, so nothing has
+# to be registered - but zsh's completion system must be switched on. Oh My
+# Zsh, Prezto and most zshrc templates do that; a bare ~/.zshrc does not, so
+# switch it on here in that case (-i: skip insecure completion dirs quietly).
+if [ -n "${ZSH_VERSION:-}" ] && ! typeset -f compdef >/dev/null 2>&1; then
+  autoload -Uz compinit && compinit -i
+fi
+
+# Bash: Git Bash loads git's completion script before ~/.bashrc. On Linux /
+# macOS it is usually loaded lazily, so load it now if it is not there yet.
 if [ -n "${BASH_VERSION:-}" ] && ! declare -F __git_complete >/dev/null 2>&1; then
   for _gw_file in \
     /usr/share/bash-completion/completions/git \
@@ -168,7 +180,8 @@ ghelp() {
   if [ -t 1 ] && [ -z "${GITWRAPPER_NO_COLOR:-}" ]; then
     c_head=$'\033[1;36m' c_name=$'\033[32m' c_off=$'\033[0m'
   fi
-  local files=("$_GITWRAPPER_ALIASES")
+  local -a files
+  files=("$_GITWRAPPER_ALIASES")
   if [ -f "$HOME/.gitwrapper_aliases.sh" ]; then files+=("$HOME/.gitwrapper_aliases.sh"); fi
 
   echo

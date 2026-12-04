@@ -4,9 +4,9 @@
 #
 #      curl -fsSL https://raw.githubusercontent.com/humafyre/GitWrapper/main/uninstall.sh | bash
 #
-#  Removes the ~/.bashrc block, the cmd.exe AutoRun entry (Git Bash on
-#  Windows) and the ~/.gitwrapper folder. Your personal shorthand files
-#  (~/.gitwrapper_aliases.sh, ~/.gitwrapper_aliases.doskey) are kept.
+#  Removes the ~/.bashrc and ~/.zshrc blocks, the cmd.exe AutoRun entry (Git
+#  Bash on Windows) and the ~/.gitwrapper folder. Your personal shorthand
+#  files (~/.gitwrapper_aliases.sh, ~/.gitwrapper_aliases.doskey) are kept.
 #
 #  If you installed to another folder, set GITWRAPPER_DIR first.
 # =============================================================================
@@ -40,7 +40,7 @@ main() {
     exit 0
   fi
 
-  step "Removing GitWrapper from bash"
+  step "Removing GitWrapper from bash and zsh"
   bash "$dir/bash/register.sh" --uninstall | sed 's/^/    /'
 
   if is_windows; then

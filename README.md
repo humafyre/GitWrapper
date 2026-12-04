@@ -1,7 +1,7 @@
 # GitWrapper
 
 Short **git shorthands** (`gs`, `gco`, `gp`, ...) for **Windows Command Prompt (cmd.exe)**
-and **Git Bash / Bash**, plus a **Git Bash style prompt for cmd** that shows the current branch.
+and **Git Bash / Bash / zsh**, plus a **Git Bash style prompt for cmd** that shows the current branch.
 
 ```text
 you@MY-PC CMD C:\code\my-app (main)
@@ -48,14 +48,15 @@ GitWrapper is installed!
   Next   : open a NEW Command Prompt or Git Bash window and try: gs
 ```
 
-### Git Bash, Linux and macOS
+### Git Bash, Linux and macOS (bash and zsh)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.sh | bash
 ```
 
-Then open a new terminal (or run `source ~/.bashrc`) and type **`ghelp`** to see all shorthands. No `curl`? Use
-`wget -qO- https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.sh | bash`.
+Run it from bash or zsh, it does not matter: it sets up **bash**, and **zsh** too if zsh is installed
+(it is the default shell on macOS). Then open a new terminal and type **`ghelp`** to see all shorthands.
+No `curl`? Use `wget -qO- https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.sh | bash`.
 
 > **Tip:** when you run this inside **Git Bash on Windows**, it sets up **Command Prompt too**,
 > so either one-liner gives you both shells.
@@ -67,6 +68,7 @@ Then open a new terminal (or run `source ~/.bashrc`) and type **`ghelp`** to see
 | GitWrapper's files   | `~/.gitwrapper` (on Windows `C:\Users\you\.gitwrapper`): a `git clone`, or a `.zip` / `.tar.gz` download if git is missing |
 | Command Prompt       | registry value `HKEY_CURRENT_USER\Software\Microsoft\Command Processor\AutoRun` (your user only). An existing AutoRun command (Anaconda, Clink, ...) is kept |
 | Git Bash / Bash      | a 3-line block in `~/.bashrc`. Also a `~/.bash_profile`, but only if you have no login profile yet |
+| zsh (if installed)   | the same 3-line block in `~/.zshrc` (or `$ZDOTDIR/.zshrc` if you set `ZDOTDIR`)                    |
 
 That is all. No administrator rights, nothing outside your user profile.
 The installer can be run again at any time; it **updates** GitWrapper instead of installing it twice.
@@ -78,7 +80,7 @@ The installer can be run again at any time; it **updates** GitWrapper instead of
 | **Update**    | run the install command again                                                          | run the install command again                                                                |
 | **Uninstall** | `irm https://raw.githubusercontent.com/humafyre/GitWrapper/main/uninstall.ps1 \| iex` | `curl -fsSL https://raw.githubusercontent.com/humafyre/GitWrapper/main/uninstall.sh \| bash` |
 
-Uninstalling removes the registry entry, the `~/.bashrc` block and the `.gitwrapper` folder.
+Uninstalling removes the registry entry, the `~/.bashrc` and `~/.zshrc` blocks and the `.gitwrapper` folder.
 Your personal shorthand files (see [Adding your own shorthands](#adding-your-own-shorthands)) are kept.
 
 ### Installer options
@@ -90,6 +92,7 @@ Set these environment variables before running an installer:
 | `GITWRAPPER_DIR`       | `~/.gitwrapper`  | Install folder. Use the same value for the uninstaller.       |
 | `GITWRAPPER_SKIP_CMD`  | (not set)        | `1` = do not set up Command Prompt                           |
 | `GITWRAPPER_SKIP_BASH` | (not set)        | `1` = do not set up Git Bash / Bash                          |
+| `GITWRAPPER_SKIP_ZSH`  | (not set)        | `1` = do not set up zsh                                      |
 | `GITWRAPPER_REF`       | `main`           | Branch or tag to install                                     |
 | `GITWRAPPER_REPO`      | this repository  | Install from a fork, e.g. `https://github.com/you/GitWrapper.git` |
 
@@ -145,16 +148,16 @@ bash gitwrapper-install.sh
 
 ## Features
 
-- **47 shorthands** with the **same names in cmd and bash**, so your muscle memory works in both.
+- **47 shorthands** with the **same names in cmd, bash and zsh**, so your muscle memory works everywhere.
 - **`ghelp`** lists them all in the terminal; `ghelp push` shows only the ones about pushing.
 - **Git Bash style prompt for cmd**: green `user@HOST`, purple `CMD`, yellow path, cyan `(branch)`.
   It also shows what Git Bash shows during special states: `|MERGING`, `|REBASE 2/5`,
   `|CHERRY-PICKING`, `|REVERTING`, `|BISECTING`, and `((v1.0))` / `((a1b2c3d...))` on a detached HEAD.
-- **Tab completion** for the shorthands in bash (`gco fe<Tab>` completes to `gco feature/login`).
+- **Tab completion** for the shorthands in bash and zsh (`gco fe<Tab>` completes to `gco feature/login`).
 - **One-line install** with `irm | iex` or `curl | bash`. Running it again updates GitWrapper.
 - **Your own shorthands** go in a personal file that updates never touch.
 - **Plays nice with others.** Existing AutoRun commands (Anaconda, Clink, ...) and the rest of your
-  `~/.bashrc` are left alone.
+  `~/.bashrc` / `~/.zshrc` are left alone.
 - **Per user, no admin rights needed.**
 
 ## How it works in short
@@ -184,9 +187,9 @@ GitWrapper/
 │   ├── install.cmd           double-click: run register.ps1
 │   └── uninstall.cmd         double-click: run register.ps1 -Uninstall
 ├── bash/
-│   ├── git-aliases.sh        the bash shorthands + tab completion
-│   └── register.sh           adds / removes the block in ~/.bashrc
-├── .gitattributes            keeps CRLF for Windows scripts and LF for bash scripts
+│   ├── git-aliases.sh        the bash / zsh shorthands + tab completion
+│   └── register.sh           adds / removes the block in ~/.bashrc and ~/.zshrc
+├── .gitattributes            keeps CRLF for Windows scripts and LF for shell scripts
 └── README.md
 ```
 
@@ -196,7 +199,7 @@ GitWrapper/
 - **Git for Windows**: <https://git-scm.com/download/win>.
   During setup choose **"Git from the command line and also from 3rd-party software"** so that
   `git` works in cmd. Check it: open cmd and run `git --version`.
-- For the bash part: **Git Bash** (comes with Git for Windows), or bash on Linux / macOS.
+- For the bash / zsh part: **Git Bash** (comes with Git for Windows), or bash or zsh on Linux / macOS.
 
 ---
 
@@ -281,26 +284,26 @@ reg add "HKCU\Software\Microsoft\Command Processor" /v AutoRun /t REG_SZ /f /d "
 
 Then open a new Command Prompt.
 
-### 3. Git Bash / Bash
+### 3. Git Bash / Bash / zsh
 
-Open Git Bash and run **either** the register script:
+Open a terminal (Git Bash on Windows) and run **either** the register script, which sets up bash and,
+if zsh is installed, zsh too:
 
 ```bash
 bash ~/.gitwrapper/bash/register.sh
-source ~/.bashrc
 ```
 
-**or** add the line yourself:
+**or** add the line yourself to `~/.bashrc` and/or `~/.zshrc`:
 
 ```bash
 echo 'source ~/.gitwrapper/bash/git-aliases.sh' >> ~/.bashrc
-source ~/.bashrc
+echo 'source ~/.gitwrapper/bash/git-aliases.sh' >> ~/.zshrc
 ```
 
-(If you edit `~/.bashrc` in an editor instead, make sure it saves with **LF** line endings, not CRLF.)
+Then open a new terminal. (If you edit these files in an editor instead, make sure it saves with **LF**
+line endings, not CRLF.)
 
-**zsh users** (e.g. macOS): add `source ~/.gitwrapper/bash/git-aliases.sh` to `~/.zshrc` to get the
-shorthands. Tab completion for them is bash-only.
+Installed zsh later? Run `bash ~/.gitwrapper/bash/register.sh zsh` (or the installer) again.
 
 ### 4. Check that it works
 
@@ -315,8 +318,9 @@ Open a **new** Command Prompt and run:
 | 5 | `gsw -c test`, then `gsw -`, then `gbd test` | prompt shows `(test)`, then the original branch again |
 | 6 | `ghelp` | lists all shorthands, grouped |
 
-In Git Bash: `type gs` prints ``gs is aliased to `git status'``, `gco <Tab><Tab>` lists your branches,
-and `ghelp` lists all shorthands.
+In Git Bash / bash: `type gs` prints ``gs is aliased to `git status'``, `gco <Tab><Tab>` lists your branches,
+and `ghelp` lists all shorthands. In zsh `type gs` prints `gs is an alias for git status` and
+`gco <Tab>` lists your branches.
 
 The cmd part works in the classic console, **Windows Terminal** and the **VS Code** terminal
 (*Command Prompt* profile). It does **not** apply to PowerShell, see [Troubleshooting](#troubleshooting).
@@ -325,7 +329,7 @@ The cmd part works in the classic console, **Windows Terminal** and the **VS Cod
 
 ## Shorthand reference
 
-**In the terminal, type `ghelp` to see this list** (in cmd and bash). Add a word to show only matching
+**In the terminal, type `ghelp` to see this list** (in cmd, bash and zsh). Add a word to show only matching
 shorthands, e.g. `ghelp push`, `ghelp stash` or `ghelp rebase`. Your own shorthands are listed at the end.
 
 ```text
@@ -548,16 +552,18 @@ Rules for doskey files:
 - Names are **case-insensitive** (`gbD` and `gbd` are the same macro).
 - Write `$$` for a literal `$`, and avoid `%` (cmd would treat it as a variable).
 
-### Bash: `~/.gitwrapper_aliases.sh`
+### Bash and zsh: `~/.gitwrapper_aliases.sh`
 
-In Git Bash (so the file gets Unix line endings):
+In Git Bash, bash or zsh (so the file gets Unix line endings):
 
 ```bash
 echo "alias gundo='git reset --soft HEAD~1'" >> ~/.gitwrapper_aliases.sh
-source ~/.bashrc
 ```
 
-> If you use both shells, add new shorthands to both files so they stay the same.
+Then open a new terminal. bash and zsh share this file, so write it in syntax both understand
+(plain `alias name='command'` lines are fine).
+
+> If you use cmd as well, add new shorthands to both files so they stay the same.
 
 ---
 
@@ -580,7 +586,7 @@ manually, `git -C "%USERPROFILE%\.gitwrapper" pull` does the same. Open new wind
 
 ## Uninstalling
 
-**One-liners** (remove the registry entry, the `~/.bashrc` block and the `.gitwrapper` folder):
+**One-liners** (remove the registry entry, the `~/.bashrc` / `~/.zshrc` blocks and the `.gitwrapper` folder):
 
 ```powershell
 irm https://raw.githubusercontent.com/humafyre/GitWrapper/main/uninstall.ps1 | iex
@@ -596,12 +602,12 @@ curl -fsSL https://raw.githubusercontent.com/humafyre/GitWrapper/main/uninstall.
    `HKEY_CURRENT_USER\Software\Microsoft\Command Processor`, double-click `AutoRun` and remove the
    `(if exist "...gitwrapper-init.cmd" call "...gitwrapper-init.cmd")` part (and the ` & ` after it).
    If nothing else is left, delete the `AutoRun` value.
-2. **Bash:** `bash ~/.gitwrapper/bash/register.sh --uninstall`
-   (or delete the `# >>> GitWrapper >>>` ... `# <<< GitWrapper <<<` block from `~/.bashrc`).
+2. **Bash / zsh:** `bash ~/.gitwrapper/bash/register.sh --uninstall`
+   (or delete the `# >>> GitWrapper >>>` ... `# <<< GitWrapper <<<` block from `~/.bashrc` and `~/.zshrc`).
 3. Delete the `.gitwrapper` folder.
 
 Your personal files `.gitwrapper_aliases.doskey` / `.gitwrapper_aliases.sh` are not deleted; remove them
-yourself if you no longer need them. Close open Command Prompt / Git Bash windows to finish.
+yourself if you no longer need them. Close open Command Prompt / Git Bash / terminal windows to finish.
 
 ---
 
@@ -664,6 +670,17 @@ a Linux machine. Run the installer again; `.gitattributes` gives them the right 
 Aliases only exist in interactive shells, so scripts are not affected. To run the real program, type
 `\gs` or `command gs`, or override it in `~/.gitwrapper_aliases.sh` with `unalias gs`.
 
+**zsh with Oh My Zsh: `gcm` (or another shorthand) does something different than before.**
+Oh My Zsh's `git` plugin uses some of the same names, e.g. its `gcm` checks out the main branch. GitWrapper is
+loaded at the end of `~/.zshrc`, so its shorthands win. To keep the plugin's version of one, define it again
+in `~/.gitwrapper_aliases.sh`, e.g. `alias gcm='git checkout $(git_main_branch)'`.
+If you move the GitWrapper block in `~/.zshrc`, keep it **below** the `source $ZSH/oh-my-zsh.sh` line.
+
+**zsh: Tab does not complete branches after `gco`.**
+zsh completes a shorthand like the git command it stands for, using zsh's completion system. GitWrapper turns
+that system on (`compinit`) if nothing in `~/.zshrc` has done it yet. If you set `setopt complete_aliases`,
+zsh treats each alias as its own command instead and this no longer works; remove that option.
+
 **Does this slow cmd down?**
 Barely. Opening a window and each prompt refresh run one or two quick git commands (tens of milliseconds).
 The hidden `cmd /c` processes started by build tools and editors skip GitWrapper entirely.
@@ -697,6 +714,8 @@ The hidden `cmd /c` processes started by build tools and editors skip GitWrapper
    It checks the `.git` folder for `MERGE_HEAD`, `rebase-merge`, `CHERRY_PICK_HEAD`, ... just like Git
    Bash's `__git_ps1`. Then it writes everything into the `PROMPT` variable with ANSI colours. It keeps
    git's exit code, so `echo %ERRORLEVEL%` after a shorthand still shows git's result.
-6. **Bash.** `bash/register.sh` adds one block to `~/.bashrc` that loads `bash/git-aliases.sh`. That file
-   defines plain `alias`es, registers git's own completion functions for them with `__git_complete`, and
-   finally loads your personal `~/.gitwrapper_aliases.sh`.
+6. **Bash and zsh.** `bash/register.sh` adds one block to `~/.bashrc`, and to `~/.zshrc` when zsh is
+   installed, that loads `bash/git-aliases.sh`. That file defines plain `alias`es, which both shells
+   understand. For tab completion, bash gets git's own completion functions registered for each alias with
+   `__git_complete`; zsh already completes an alias like the command behind it, so GitWrapper only makes sure
+   zsh's completion system (`compinit`) is switched on. Finally it loads your personal `~/.gitwrapper_aliases.sh`.

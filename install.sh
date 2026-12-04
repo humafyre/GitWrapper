@@ -7,7 +7,8 @@
 #  What it does:
 #    1. downloads GitWrapper to ~/.gitwrapper (git clone, or a .tar.gz when
 #       git is missing). If it is already there, it is updated instead.
-#    2. adds the git shorthands to ~/.bashrc
+#    2. adds the git shorthands to ~/.bashrc, and to ~/.zshrc if zsh is
+#       installed
 #    3. in Git Bash on Windows, also sets up Command Prompt (cmd.exe)
 #
 #  Run it again at any time to update. To remove GitWrapper:
@@ -20,6 +21,7 @@
 #      GITWRAPPER_REPO       git repository URL      (default: GitHub)
 #      GITWRAPPER_REF        branch or tag           (default: main)
 #      GITWRAPPER_SKIP_BASH  1 = do not touch ~/.bashrc
+#      GITWRAPPER_SKIP_ZSH   1 = do not touch ~/.zshrc
 #      GITWRAPPER_SKIP_CMD   1 = do not set up cmd.exe (Git Bash on Windows)
 # =============================================================================
 
@@ -113,10 +115,23 @@ main() {
 
   install_files
 
+  # bash, plus zsh when it is installed. register.sh picks the shells the same
+  # way (and reads the same GITWRAPPER_SKIP_* variables).
+  local shells=''
   if [ "${GITWRAPPER_SKIP_BASH:-}" = 1 ]; then
     step "Skipping bash (GITWRAPPER_SKIP_BASH=1)"
   else
-    step "Setting up bash"
+    shells='bash'
+  fi
+  if have zsh; then
+    if [ "${GITWRAPPER_SKIP_ZSH:-}" = 1 ]; then
+      step "Skipping zsh (GITWRAPPER_SKIP_ZSH=1)"
+    else
+      shells="${shells:+$shells and }zsh"
+    fi
+  fi
+  if [ -n "$shells" ]; then
+    step "Setting up $shells"
     bash "$GW_DIR/bash/register.sh" | sed 's/^/    /'
   fi
 
@@ -134,11 +149,6 @@ main() {
     fi
   fi
 
-  case "${SHELL:-}" in
-    */zsh) warn "Your login shell is zsh. To use the shorthands there too, add this line to ~/.zshrc:"
-           warn "    source \"$GW_DIR/bash/git-aliases.sh\"" ;;
-  esac
-
   echo
   if [ -n "$cmd_failed" ]; then
     printf '%sGitWrapper is installed, but cmd.exe still needs to be set up (see above).%s\n' "$C_YELLOW" "$C_RESET"
@@ -146,7 +156,7 @@ main() {
     printf '%sGitWrapper is installed!%s\n' "$C_GREEN" "$C_RESET"
   fi
   echo "  Folder : $GW_DIR"
-  echo "  Next   : open a new terminal (or run: source ~/.bashrc) and try: gs"
+  echo "  Next   : open a new terminal and try: gs"
   echo "           type ghelp to list all shorthands"
   if is_windows; then echo "           open a new Command Prompt window for cmd.exe"; fi
   echo "  Update : run the same install command again"
