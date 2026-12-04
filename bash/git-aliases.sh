@@ -2,16 +2,22 @@
 # =============================================================================
 #  GitWrapper - git shorthands for Bash / Git Bash
 #
-#  Sourced from ~/.bashrc (the line is added by bash/install.sh).
+#  Sourced from ~/.bashrc (the line is added by bash/register.sh).
 #  Defines short aliases for common git commands - the same names as the
 #  Windows cmd.exe version - and hooks git's tab-completion up to them.
 #
 #  Git Bash already shows the current branch in its prompt, so the prompt is
 #  left untouched.
+#
+#  Type "ghelp" to list all shorthands ("ghelp push" lists only matching ones).
 # =============================================================================
 
 # Interactive shells only.
 case $- in *i*) ;; *) return 0 ;; esac
+
+# Full path of this file; ghelp reads the shorthands from it.
+_GITWRAPPER_ALIASES="${BASH_SOURCE[0]:-$0}"
+case "$_GITWRAPPER_ALIASES" in /*) ;; *) _GITWRAPPER_ALIASES="$PWD/$_GITWRAPPER_ALIASES" ;; esac
 
 # --- General -----------------------------------------------------------------
 alias g='git'
@@ -151,6 +157,46 @@ if [ -n "${BASH_VERSION:-}" ] && declare -F __git_complete >/dev/null 2>&1; then
 
   unset -f _gw_complete
 fi
+
+# =============================================================================
+#  ghelp - list all shorthands, grouped by the "# --- Section ---" headers above
+#      ghelp           show everything (plus ~/.gitwrapper_aliases.sh)
+#      ghelp push      only shorthands whose name or command contains "push"
+# =============================================================================
+ghelp() {
+  local c_head='' c_name='' c_off=''
+  if [ -t 1 ] && [ -z "${GITWRAPPER_NO_COLOR:-}" ]; then
+    c_head=$'\033[1;36m' c_name=$'\033[32m' c_off=$'\033[0m'
+  fi
+  local files=("$_GITWRAPPER_ALIASES")
+  if [ -f "$HOME/.gitwrapper_aliases.sh" ]; then files+=("$HOME/.gitwrapper_aliases.sh"); fi
+
+  echo
+  if [ -n "${1:-}" ]; then
+    printf '%sGitWrapper shorthands matching "%s"%s\n' "$c_head" "$1" "$c_off"
+  else
+    printf '%sGitWrapper shorthands%s   - type "ghelp TEXT" to show only matching ones\n' "$c_head" "$c_off"
+  fi
+  awk -v filter="${1:-}" -v q="'" -v h="$c_head" -v n="$c_name" -v o="$c_off" \
+      -v own="Your own shorthands - ~/.gitwrapper_aliases.sh" '
+    FNR == 1 { header = (NR == 1) ? "" : own }
+    /^# --- / {
+      header = $0; sub(/^# --- /, "", header); sub(/ -+$/, "", header); next
+    }
+    /^[ \t]*alias [^=]+=/ {
+      line = $0; sub(/^[ \t]*alias /, "", line)
+      name = line; sub(/=.*/, "", name)
+      cmd  = line; sub(/^[^=]*=/, "", cmd)
+      if (substr(cmd, 1, 1) == q) gsub("^" q "|" q "$", "", cmd)
+      else if (substr(cmd, 1, 1) == "\"") gsub(/^"|"$/, "", cmd)
+      if (filter != "" && index(tolower(name " " cmd), tolower(filter)) == 0) next
+      if (header != "") { printf "\n%s%s%s\n", h, header, o; header = "" }
+      printf "  %s%-7s%s %s\n", n, name, o, cmd
+      found = 1
+    }
+    END { if (!found) printf "\nNo shorthand matches \"%s\".\n", filter; print "" }
+  ' "${files[@]}"
+}
 
 # --- Personal shorthands (optional) ------------------------------------------
 if [ -f "$HOME/.gitwrapper_aliases.sh" ]; then

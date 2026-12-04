@@ -147,6 +147,7 @@ main() {
   fi
   echo "  Folder : $GW_DIR"
   echo "  Next   : open a new terminal (or run: source ~/.bashrc) and try: gs"
+  echo "           type ghelp to list all shorthands"
   if is_windows; then echo "           open a new Command Prompt window for cmd.exe"; fi
   echo "  Update : run the same install command again"
   echo "  Remove : curl -fsSL https://raw.githubusercontent.com/humafyre/GitWrapper/main/uninstall.sh | bash"

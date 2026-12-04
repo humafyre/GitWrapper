@@ -213,6 +213,7 @@
     }
     Write-Host "  Folder : $dir"
     Write-Host '  Next   : open a NEW Command Prompt or Git Bash window and try: gs'
+    Write-Host '           type ghelp to list all shorthands'
     Write-Host '  Update : run the same install command again'
     Write-Host '  Remove : irm https://raw.githubusercontent.com/humafyre/GitWrapper/main/uninstall.ps1 | iex'
     Write-Host ''

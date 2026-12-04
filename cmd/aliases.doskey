@@ -9,6 +9,9 @@
 ;=           "& call ...git-prompt.cmd" refreshes the branch in the prompt.
 ;= ===========================================================================
 ;=
+;= --- Help: ghelp lists all shorthands, ghelp TEXT only matching ones ------
+ghelp=call "%GITWRAPPER_HOME%\cmd\ghelp.cmd" $*
+;=
 ;= --- Keep the prompt's branch up to date when the folder changes ------------
 cd=cd $* & call "%GITWRAPPER_HOME%\cmd\git-prompt.cmd"
 chdir=chdir $* & call "%GITWRAPPER_HOME%\cmd\git-prompt.cmd"

@@ -29,6 +29,7 @@ nothing to commit, working tree clean
    ```
 
 3. Open a **new** Command Prompt (or Git Bash) window, go into a git repository and type `gs`.
+   Type **`ghelp`** to see all shorthands.
 
 You should see something like:
 
@@ -53,7 +54,7 @@ GitWrapper is installed!
 curl -fsSL https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.sh | bash
 ```
 
-Then open a new terminal (or run `source ~/.bashrc`). No `curl`? Use
+Then open a new terminal (or run `source ~/.bashrc`) and type **`ghelp`** to see all shorthands. No `curl`? Use
 `wget -qO- https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.sh | bash`.
 
 > **Tip:** when you run this inside **Git Bash on Windows**, it sets up **Command Prompt too**,
@@ -145,6 +146,7 @@ bash gitwrapper-install.sh
 ## Features
 
 - **47 shorthands** with the **same names in cmd and bash**, so your muscle memory works in both.
+- **`ghelp`** lists them all in the terminal; `ghelp push` shows only the ones about pushing.
 - **Git Bash style prompt for cmd**: green `user@HOST`, purple `CMD`, yellow path, cyan `(branch)`.
   It also shows what Git Bash shows during special states: `|MERGING`, `|REBASE 2/5`,
   `|CHERRY-PICKING`, `|REVERTING`, `|BISECTING`, and `((v1.0))` / `((a1b2c3d...))` on a detached HEAD.
@@ -177,6 +179,7 @@ GitWrapper/
 │   ├── aliases.doskey        the cmd shorthands (doskey macros)
 │   ├── gitwrapper-init.cmd   runs every time cmd.exe starts (via AutoRun)
 │   ├── git-prompt.cmd        builds the Git Bash style prompt with the branch
+│   ├── ghelp.cmd             the "ghelp" command: lists all shorthands
 │   ├── register.ps1          adds / removes the AutoRun registry entry
 │   ├── install.cmd           double-click: run register.ps1
 │   └── uninstall.cmd         double-click: run register.ps1 -Uninstall
@@ -310,8 +313,10 @@ Open a **new** Command Prompt and run:
 | 3 | `cd /d C:\path\to\any\repo` | prompt now ends with the branch, e.g. `(main)` |
 | 4 | `gs` | prints `git status` output |
 | 5 | `gsw -c test`, then `gsw -`, then `gbd test` | prompt shows `(test)`, then the original branch again |
+| 6 | `ghelp` | lists all shorthands, grouped |
 
-In Git Bash: `type gs` prints ``gs is aliased to `git status'``, and `gco <Tab><Tab>` lists your branches.
+In Git Bash: `type gs` prints ``gs is aliased to `git status'``, `gco <Tab><Tab>` lists your branches,
+and `ghelp` lists all shorthands.
 
 The cmd part works in the classic console, **Windows Terminal** and the **VS Code** terminal
 (*Command Prompt* profile). It does **not** apply to PowerShell, see [Troubleshooting](#troubleshooting).
@@ -319,6 +324,23 @@ The cmd part works in the classic console, **Windows Terminal** and the **VS Cod
 ---
 
 ## Shorthand reference
+
+**In the terminal, type `ghelp` to see this list** (in cmd and bash). Add a word to show only matching
+shorthands, e.g. `ghelp push`, `ghelp stash` or `ghelp rebase`. Your own shorthands are listed at the end.
+
+```text
+$ ghelp push
+
+GitWrapper shorthands matching "push"
+
+Remote / sync
+  gp      git push
+  gpu     git push -u origin HEAD
+  gpf     git push --force-with-lease
+
+Stash
+  gsta    git stash push
+```
 
 Everything you type after a shorthand is passed on to git:
 `gcm "Fix login bug"` runs `git commit -m "Fix login bug"`.
@@ -494,6 +516,7 @@ set "PROMPT=$P$E[36m%_gw_git%$E[0m$G"
 Put your own shorthands in a **personal file in your home folder**, not in `.gitwrapper`. Updates
 replace the `.gitwrapper` folder but never touch these files, and uninstalling keeps them.
 A personal shorthand with the same name as a built-in one replaces it.
+`ghelp` lists them under **"Your own shorthands"**.
 
 ### cmd: `%USERPROFILE%\.gitwrapper_aliases.doskey`
 
@@ -665,6 +688,8 @@ The hidden `cmd /c` processes started by build tools and editors skip GitWrapper
 4. **Shorthands.** `gitwrapper-init.cmd` sets `GITWRAPPER_HOME`, loads `aliases.doskey` and then your
    personal `.gitwrapper_aliases.doskey` with `doskey /macrofile=...`. Each macro looks like
    `gs=git status $* & call "%GITWRAPPER_HOME%\cmd\git-prompt.cmd"`, so after git runs the prompt is rebuilt.
+   The `ghelp` macro runs `ghelp.cmd`, which reads `aliases.doskey` (and your personal file) and prints
+   every shorthand under its `;= --- Section ---` header. The bash `ghelp` does the same with `git-aliases.sh`.
 5. **Prompt.** `git-prompt.cmd` asks git for the branch (`git symbolic-ref --short -q HEAD`). On a detached
    HEAD it falls back to `git describe --tags --exact-match HEAD`, then `git rev-parse --short HEAD`.
    It checks the `.git` folder for `MERGE_HEAD`, `rebase-merge`, `CHERRY_PICK_HEAD`, ... just like Git
