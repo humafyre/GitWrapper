@@ -5,7 +5,7 @@ rem
 rem  Removes GitWrapper from cmd.exe's AutoRun registry value. Any other
 rem  AutoRun command (Anaconda, Clink, ...) is kept.
 rem ===========================================================================
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0install.ps1" -Uninstall
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0register.ps1" -Uninstall
 if not errorlevel 1 (
     echo.
     echo Done. New Command Prompt windows will start without GitWrapper.

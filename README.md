@@ -16,15 +16,122 @@ nothing to commit, working tree clean
 
 ---
 
+## Quick install
+
+### Windows: Command Prompt + Git Bash
+
+1. Open **PowerShell**: press <kbd>Win</kbd>, type `powershell`, press <kbd>Enter</kbd>.
+   A normal window is fine; **no administrator rights needed**.
+2. Paste this line and press <kbd>Enter</kbd>:
+
+   ```powershell
+   irm https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.ps1 | iex
+   ```
+
+3. Open a **new** Command Prompt (or Git Bash) window, go into a git repository and type `gs`.
+
+You should see something like:
+
+```text
+==> Installing GitWrapper
+==> Downloading GitWrapper to C:\Users\you\.gitwrapper
+    Downloaded
+==> Setting up Command Prompt (cmd.exe)
+GitWrapper registered in cmd.exe AutoRun.
+...
+==> Setting up Git Bash (C:\Program Files\Git\bin\bash.exe)
+GitWrapper added to /c/Users/you/.bashrc
+...
+GitWrapper is installed!
+  Folder : C:\Users\you\.gitwrapper
+  Next   : open a NEW Command Prompt or Git Bash window and try: gs
+```
+
+### Git Bash, Linux and macOS
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.sh | bash
+```
+
+Then open a new terminal (or run `source ~/.bashrc`). No `curl`? Use
+`wget -qO- https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.sh | bash`.
+
+> **Tip:** when you run this inside **Git Bash on Windows**, it sets up **Command Prompt too**,
+> so either one-liner gives you both shells.
+
+### What the installer changes
+
+| What                 | Where                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------- |
+| GitWrapper's files   | `~/.gitwrapper` (on Windows `C:\Users\you\.gitwrapper`): a `git clone`, or a `.zip` / `.tar.gz` download if git is missing |
+| Command Prompt       | registry value `HKEY_CURRENT_USER\Software\Microsoft\Command Processor\AutoRun` (your user only). An existing AutoRun command (Anaconda, Clink, ...) is kept |
+| Git Bash / Bash      | a 3-line block in `~/.bashrc`. Also a `~/.bash_profile`, but only if you have no login profile yet |
+
+That is all. No administrator rights, nothing outside your user profile.
+The installer can be run again at any time; it **updates** GitWrapper instead of installing it twice.
+
+### Update and uninstall
+
+|               | Windows (PowerShell)                                                                   | Git Bash / Linux / macOS                                                                     |
+| ------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Update**    | run the install command again                                                          | run the install command again                                                                |
+| **Uninstall** | `irm https://raw.githubusercontent.com/humafyre/GitWrapper/main/uninstall.ps1 \| iex` | `curl -fsSL https://raw.githubusercontent.com/humafyre/GitWrapper/main/uninstall.sh \| bash` |
+
+Uninstalling removes the registry entry, the `~/.bashrc` block and the `.gitwrapper` folder.
+Your personal shorthand files (see [Adding your own shorthands](#adding-your-own-shorthands)) are kept.
+
+### Installer options
+
+Set these environment variables before running an installer:
+
+| Variable               | Default          | Meaning                                                      |
+| ---------------------- | ---------------- | ------------------------------------------------------------ |
+| `GITWRAPPER_DIR`       | `~/.gitwrapper`  | Install folder. Use the same value for the uninstaller.       |
+| `GITWRAPPER_SKIP_CMD`  | (not set)        | `1` = do not set up Command Prompt                           |
+| `GITWRAPPER_SKIP_BASH` | (not set)        | `1` = do not set up Git Bash / Bash                          |
+| `GITWRAPPER_REF`       | `main`           | Branch or tag to install                                     |
+| `GITWRAPPER_REPO`      | this repository  | Install from a fork, e.g. `https://github.com/you/GitWrapper.git` |
+
+```powershell
+# PowerShell: only Command Prompt, not Git Bash
+$env:GITWRAPPER_SKIP_BASH = '1'; irm https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.ps1 | iex
+```
+
+```bash
+# Bash: install to another folder
+curl -fsSL https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.sh | GITWRAPPER_DIR=~/tools/gitwrapper bash
+```
+
+(In PowerShell the variable stays set for that window. `Remove-Item Env:GITWRAPPER_SKIP_BASH` clears it.)
+
+### Prefer to read the script before running it?
+
+Piping a script from the internet into a shell runs it straight away. To look at it first:
+
+```powershell
+# PowerShell
+irm https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.ps1 -OutFile gitwrapper-install.ps1
+notepad gitwrapper-install.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\gitwrapper-install.ps1
+```
+
+```bash
+# Bash
+curl -fsSLo gitwrapper-install.sh https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.sh
+less gitwrapper-install.sh
+bash gitwrapper-install.sh
+```
+
+---
+
 ## Table of contents
 
+- [Quick install](#quick-install)
 - [Features](#features)
 - [How it works in short](#how-it-works-in-short)
 - [What's in this repository](#whats-in-this-repository)
 - [Requirements](#requirements)
-- [1. Get GitWrapper](#1-get-gitwrapper)
-- [2. Set up Windows Command Prompt (cmd.exe)](#2-set-up-windows-command-prompt-cmdexe)
-- [3. Set up Git Bash (and Bash on Linux or macOS)](#3-set-up-git-bash-and-bash-on-linux-or-macos)
+- [Manual installation](#manual-installation)
 - [Shorthand reference](#shorthand-reference)
 - [The cmd prompt in detail](#the-cmd-prompt-in-detail)
 - [Adding your own shorthands](#adding-your-own-shorthands)
@@ -42,8 +149,10 @@ nothing to commit, working tree clean
   It also shows what Git Bash shows during special states: `|MERGING`, `|REBASE 2/5`,
   `|CHERRY-PICKING`, `|REVERTING`, `|BISECTING`, and `((v1.0))` / `((a1b2c3d...))` on a detached HEAD.
 - **Tab completion** for the shorthands in bash (`gco fe<Tab>` completes to `gco feature/login`).
-- **Installers and uninstallers.** Run them as often as you like. The cmd installer keeps any
-  AutoRun command another tool (Anaconda, Clink, ...) already put in the registry.
+- **One-line install** with `irm | iex` or `curl | bash`. Running it again updates GitWrapper.
+- **Your own shorthands** go in a personal file that updates never touch.
+- **Plays nice with others.** Existing AutoRun commands (Anaconda, Clink, ...) and the rest of your
+  `~/.bashrc` are left alone.
 - **Per user, no admin rights needed.**
 
 ## How it works in short
@@ -60,16 +169,20 @@ Bash has `~/.bashrc` for aliases. cmd.exe has no such file, but two built-in Win
 
 ```text
 GitWrapper/
+├── install.ps1               one-line installer for Windows      (irm ... | iex)
+├── uninstall.ps1             one-line uninstaller for Windows    (irm ... | iex)
+├── install.sh                one-line installer for bash         (curl ... | bash)
+├── uninstall.sh              one-line uninstaller for bash       (curl ... | bash)
 ├── cmd/
 │   ├── aliases.doskey        the cmd shorthands (doskey macros)
 │   ├── gitwrapper-init.cmd   runs every time cmd.exe starts (via AutoRun)
 │   ├── git-prompt.cmd        builds the Git Bash style prompt with the branch
-│   ├── install.cmd           double-click to install for cmd
-│   ├── uninstall.cmd         double-click to uninstall for cmd
-│   └── install.ps1           the registry work behind install.cmd / uninstall.cmd
+│   ├── register.ps1          adds / removes the AutoRun registry entry
+│   ├── install.cmd           double-click: run register.ps1
+│   └── uninstall.cmd         double-click: run register.ps1 -Uninstall
 ├── bash/
 │   ├── git-aliases.sh        the bash shorthands + tab completion
-│   └── install.sh            adds / removes one block in ~/.bashrc
+│   └── register.sh           adds / removes the block in ~/.bashrc
 ├── .gitattributes            keeps CRLF for Windows scripts and LF for bash scripts
 └── README.md
 ```
@@ -84,66 +197,37 @@ GitWrapper/
 
 ---
 
-## 1. Get GitWrapper
+## Manual installation
 
-The installers link to the folder GitWrapper lives in (so `git pull` updates it later). **Put it in its
-permanent place first.** These instructions use `C:\Users\<you>\GitWrapper`, i.e. `%USERPROFILE%\GitWrapper`.
+The [one-line installers](#quick-install) do all of this for you. Use the manual steps if you
+prefer to see and control every change, or if PowerShell is locked down on your PC.
 
-**Option A: clone with git (recommended)**
+### 1. Get the files
 
-Open **Command Prompt** (press <kbd>Win</kbd>, type `cmd`, press <kbd>Enter</kbd>) and run:
+Open **Command Prompt** and clone GitWrapper to its permanent place (the examples below use
+`%USERPROFILE%\.gitwrapper`, i.e. `C:\Users\you\.gitwrapper`):
 
 ```bat
-cd /d %USERPROFILE%
-git clone https://github.com/humafyre/GitWrapper.git
+git clone https://github.com/humafyre/GitWrapper.git "%USERPROFILE%\.gitwrapper"
 ```
 
-**Option B: download a ZIP**
+### 2. Command Prompt (cmd.exe)
 
-1. On the GitHub page click **Code → Download ZIP**.
-2. Extract it into `C:\Users\<you>\`.
-3. Rename the extracted folder from `GitWrapper-main` to `GitWrapper`.
-   You should now have `C:\Users\<you>\GitWrapper\cmd\install.cmd`.
-
----
-
-## 2. Set up Windows Command Prompt (cmd.exe)
-
-### 2.1 Try it first, without installing (optional)
-
-In any cmd window run:
+#### Try it first, without installing (optional)
 
 ```bat
-%USERPROFILE%\GitWrapper\cmd\gitwrapper-init.cmd
+"%USERPROFILE%\.gitwrapper\cmd\gitwrapper-init.cmd"
 ```
 
 The prompt changes and all shorthands work, **in this window only**. Close the window and everything is gone.
 
-### 2.2 Install with the installer (recommended)
+#### Option A: double-click installer
 
-1. Open File Explorer and go to `C:\Users\<you>\GitWrapper\cmd`.
-2. **Double-click `install.cmd`.**
-   (Or run it from cmd: `%USERPROFILE%\GitWrapper\cmd\install.cmd`.)
-3. If Windows shows a security warning for a downloaded file, click **More info → Run anyway** (or **Run**).
-4. You should see something like:
+1. Open File Explorer and go to `C:\Users\you\.gitwrapper\cmd`.
+2. **Double-click `install.cmd`.** If Windows shows a security warning, click **More info → Run anyway**.
+3. You should see `GitWrapper registered in cmd.exe AutoRun.`. Press any key and **open a new Command Prompt**.
 
-   ```text
-   GitWrapper registered in cmd.exe AutoRun.
-
-   Registry key : HKEY_CURRENT_USER\Software\Microsoft\Command Processor
-   AutoRun      : (if exist "C:\Users\you\GitWrapper\cmd\gitwrapper-init.cmd" call "C:\Users\you\GitWrapper\cmd\gitwrapper-init.cmd")
-
-   Done. Open a NEW Command Prompt window to start using GitWrapper.
-   ```
-
-5. Press any key to close the window, then **open a new Command Prompt**. Done!
-
-The installer only writes that one registry value for your user account. If AutoRun already had a
-command (e.g. from Anaconda or Clink), it is kept and still runs after GitWrapper.
-
-### 2.3 Install manually with Registry Editor (regedit)
-
-Use this if you prefer to do it by hand, or if PowerShell scripts are blocked on your PC.
+#### Option B: Manual install with Registry Editor
 
 1. Press <kbd>Win</kbd> + <kbd>R</kbd>, type `regedit`, press <kbd>Enter</kbd> and click **Yes**.
 2. Click into the address bar at the top, paste the following and press <kbd>Enter</kbd>:
@@ -158,17 +242,16 @@ Use this if you prefer to do it by hand, or if PowerShell scripts are blocked on
    - **Not there:** right-click an empty spot → **New → String Value** → name it `AutoRun` (exact spelling).
    - **Already there:** do not delete it. Another tool (e.g. Anaconda) uses it; you will add GitWrapper in front of it.
 4. Double-click **`AutoRun`** and set **Value data** to the line below. Replace `you` with your
-   Windows user name, or the whole path with wherever you put GitWrapper. Run `echo %USERPROFILE%`
-   in cmd if you are unsure.
+   Windows user name (run `echo %USERPROFILE%` in cmd if you are unsure):
 
    ```text
-   (if exist "C:\Users\you\GitWrapper\cmd\gitwrapper-init.cmd" call "C:\Users\you\GitWrapper\cmd\gitwrapper-init.cmd")
+   (if exist "C:\Users\you\.gitwrapper\cmd\gitwrapper-init.cmd" call "C:\Users\you\.gitwrapper\cmd\gitwrapper-init.cmd")
    ```
 
    If `AutoRun` **already had a value**, put GitWrapper first, then ` & `, then the old value:
 
    ```text
-   (if exist "C:\Users\you\GitWrapper\cmd\gitwrapper-init.cmd" call "C:\Users\you\GitWrapper\cmd\gitwrapper-init.cmd") & <the old value>
+   (if exist "C:\Users\you\.gitwrapper\cmd\gitwrapper-init.cmd" call "C:\Users\you\.gitwrapper\cmd\gitwrapper-init.cmd") & <the old value>
    ```
 
 5. Click **OK**, close Registry Editor and **open a new Command Prompt**.
@@ -176,7 +259,7 @@ Use this if you prefer to do it by hand, or if PowerShell scripts are blocked on
 > **Why this exact text?** `if exist` prevents errors if you ever move or delete the folder.
 > The parentheses make sure a following `& ...` command still runs (otherwise the `if` would swallow it).
 
-### 2.4 Install manually with one command (`reg add`)
+#### Option C: one `reg add` command
 
 > **Warning:** this **overwrites** an existing AutoRun value. Check first:
 >
@@ -185,17 +268,38 @@ Use this if you prefer to do it by hand, or if PowerShell scripts are blocked on
 > ```
 >
 > If it prints `ERROR: The system was unable to find the specified registry key or value.`, it is safe
-> to continue. If it prints a value, use the installer (2.2) or regedit (2.3) instead.
+> to continue. If it prints a value, use option A or B instead.
 
 Run this in **cmd** (not PowerShell). `%USERPROFILE%` is replaced with your real path automatically:
 
 ```bat
-reg add "HKCU\Software\Microsoft\Command Processor" /v AutoRun /t REG_SZ /f /d "(if exist \"%USERPROFILE%\GitWrapper\cmd\gitwrapper-init.cmd\" call \"%USERPROFILE%\GitWrapper\cmd\gitwrapper-init.cmd\")"
+reg add "HKCU\Software\Microsoft\Command Processor" /v AutoRun /t REG_SZ /f /d "(if exist \"%USERPROFILE%\.gitwrapper\cmd\gitwrapper-init.cmd\" call \"%USERPROFILE%\.gitwrapper\cmd\gitwrapper-init.cmd\")"
 ```
 
 Then open a new Command Prompt.
 
-### 2.5 Check that it works
+### 3. Git Bash / Bash
+
+Open Git Bash and run **either** the register script:
+
+```bash
+bash ~/.gitwrapper/bash/register.sh
+source ~/.bashrc
+```
+
+**or** add the line yourself:
+
+```bash
+echo 'source ~/.gitwrapper/bash/git-aliases.sh' >> ~/.bashrc
+source ~/.bashrc
+```
+
+(If you edit `~/.bashrc` in an editor instead, make sure it saves with **LF** line endings, not CRLF.)
+
+**zsh users** (e.g. macOS): add `source ~/.gitwrapper/bash/git-aliases.sh` to `~/.zshrc` to get the
+shorthands. Tab completion for them is bash-only.
+
+### 4. Check that it works
 
 Open a **new** Command Prompt and run:
 
@@ -203,60 +307,14 @@ Open a **new** Command Prompt and run:
 | ---- | ------- | --------------- |
 | 1 | `reg query "HKCU\Software\Microsoft\Command Processor" /v AutoRun` | shows the `(if exist ... gitwrapper-init.cmd")` value |
 | 2 | `doskey /macros` | lists `gs=git status ...`, `gco=git checkout ...`, ... |
-| 3 | `cd /d C:\path\to\any\repo` (e.g. `%USERPROFILE%\GitWrapper` if you cloned it) | prompt now ends with the branch, e.g. `(main)` |
+| 3 | `cd /d C:\path\to\any\repo` | prompt now ends with the branch, e.g. `(main)` |
 | 4 | `gs` | prints `git status` output |
 | 5 | `gsw -c test`, then `gsw -`, then `gbd test` | prompt shows `(test)`, then the original branch again |
 
-It works in the classic console, **Windows Terminal** and the **VS Code** terminal
+In Git Bash: `type gs` prints ``gs is aliased to `git status'``, and `gco <Tab><Tab>` lists your branches.
+
+The cmd part works in the classic console, **Windows Terminal** and the **VS Code** terminal
 (*Command Prompt* profile). It does **not** apply to PowerShell, see [Troubleshooting](#troubleshooting).
-
----
-
-## 3. Set up Git Bash (and Bash on Linux or macOS)
-
-Git Bash already shows the current branch in its prompt, so only the shorthands are added here.
-
-### 3.1 Install with the installer (recommended)
-
-1. Open **Git Bash**.
-2. Run:
-
-   ```bash
-   bash ~/GitWrapper/bash/install.sh
-   source ~/.bashrc
-   ```
-
-3. You should see `GitWrapper added to /c/Users/you/.bashrc`.
-
-The installer appends this block to `~/.bashrc` (re-running it replaces the block, it never duplicates it):
-
-```bash
-# >>> GitWrapper >>>
-[ -f /c/Users/you/GitWrapper/bash/git-aliases.sh ] && . /c/Users/you/GitWrapper/bash/git-aliases.sh
-# <<< GitWrapper <<<
-```
-
-Git Bash starts a *login* shell, which reads `~/.bash_profile` instead of `~/.bashrc`. If you have
-neither `~/.bash_profile`, `~/.bash_login` nor `~/.profile`, the installer creates a `~/.bash_profile` that
-loads `~/.bashrc`. That also prevents Git Bash's *"WARNING: Found ~/.bashrc but no ~/.bash_profile"* message.
-
-### 3.2 Install manually
-
-Add one line to the end of `~/.bashrc`:
-
-```bash
-echo 'source ~/GitWrapper/bash/git-aliases.sh' >> ~/.bashrc
-source ~/.bashrc
-```
-
-(If you edit `~/.bashrc` in an editor instead, make sure it saves with **LF** line endings, not CRLF.)
-
-### 3.3 Check that it works
-
-```bash
-type gs          # gs is aliased to `git status'
-gco <Tab><Tab>   # lists your branches
-```
 
 ---
 
@@ -409,7 +467,9 @@ reg delete HKCU\Environment /v GITWRAPPER_NO_COLOR /f
 
 ### Change the look
 
-Edit the `set "PROMPT=..."` line near the end of `cmd\git-prompt.cmd`. Useful codes:
+Edit the `set "PROMPT=..."` line near the end of `cmd\git-prompt.cmd`. (Edits inside `.gitwrapper` can
+block or be lost on the next update, so keep a copy, or use `GITWRAPPER_NO_PROMPT=1` and set your own `PROMPT`.)
+Useful codes:
 
 | Code       | Meaning              | Code       | Meaning              |
 | ---------- | -------------------- | ---------- | -------------------- |
@@ -431,37 +491,46 @@ set "PROMPT=$P$E[36m%_gw_git%$E[0m$G"
 
 ## Adding your own shorthands
 
-### cmd
+Put your own shorthands in a **personal file in your home folder**, not in `.gitwrapper`. Updates
+replace the `.gitwrapper` folder but never touch these files, and uninstalling keeps them.
+A personal shorthand with the same name as a built-in one replaces it.
 
-1. Open `cmd\aliases.doskey` in Notepad.
-2. Add a line at the end, for example:
+### cmd: `%USERPROFILE%\.gitwrapper_aliases.doskey`
 
-   ```text
-   gundo=git reset --soft HEAD~1 $* & call "%GITWRAPPER_HOME%\cmd\git-prompt.cmd"
+1. Create / open the file:
+
+   ```bat
+   notepad "%USERPROFILE%\.gitwrapper_aliases.doskey"
    ```
 
-3. Save, then open a new Command Prompt. To reload in the current window instead, run
-   `doskey /macrofile="%GITWRAPPER_HOME%\cmd\aliases.doskey"`.
+2. Add your shorthands, for example:
 
-Rules for the doskey file:
+   ```text
+   ;= My own shorthands
+   gundo=git reset --soft HEAD~1 $* & call "%GITWRAPPER_HOME%\cmd\git-prompt.cmd"
+   ll=dir $*
+   ```
+
+3. Save, then open a new Command Prompt.
+
+Rules for doskey files:
 
 - Format is `name=command`, with **no spaces around `=`**.
 - `$*` means "everything typed after the name"; `$1` ... `$9` are single arguments.
-- Keep `& call "%GITWRAPPER_HOME%\cmd\git-prompt.cmd"` on git commands so the prompt stays correct.
-- **No blank lines.** Comment lines start with `;=`.
+- Add `& call "%GITWRAPPER_HOME%\cmd\git-prompt.cmd"` to git commands so the prompt stays correct.
+- **No blank lines.** Comment lines start with `;=`. Starting the file with a comment line (as above) also
+  protects your first shorthand if your editor adds an invisible "BOM" marker at the start of the file.
 - Names are **case-insensitive** (`gbD` and `gbd` are the same macro).
 - Write `$$` for a literal `$`, and avoid `%` (cmd would treat it as a variable).
-- Non-git shortcuts work too, e.g. `ll=dir $*`.
 
-### Bash
+### Bash: `~/.gitwrapper_aliases.sh`
 
-1. Open `bash/git-aliases.sh` and add a line in the "Add your own shorthands" section:
+In Git Bash (so the file gets Unix line endings):
 
-   ```bash
-   alias gundo='git reset --soft HEAD~1'
-   ```
-
-2. Run `source ~/.bashrc` (or open a new terminal).
+```bash
+echo "alias gundo='git reset --soft HEAD~1'" >> ~/.gitwrapper_aliases.sh
+source ~/.bashrc
+```
 
 > If you use both shells, add new shorthands to both files so they stay the same.
 
@@ -469,45 +538,73 @@ Rules for the doskey file:
 
 ## Updating
 
-```bat
-cd /d %USERPROFILE%\GitWrapper
-git pull
+Run the install command again:
+
+```powershell
+irm https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.ps1 | iex
 ```
 
-Open new windows to pick up the changes. **If you moved the GitWrapper folder,** run `cmd\install.cmd`
-and `bash bash/install.sh` again from the new location. They replace the old path.
+```bash
+curl -fsSL https://raw.githubusercontent.com/humafyre/GitWrapper/main/install.sh | bash
+```
+
+It runs `git pull` in `.gitwrapper` (or downloads a fresh copy if git is not installed). If you installed
+manually, `git -C "%USERPROFILE%\.gitwrapper" pull` does the same. Open new windows to pick up the changes.
 
 ---
 
 ## Uninstalling
 
-### cmd
+**One-liners** (remove the registry entry, the `~/.bashrc` block and the `.gitwrapper` folder):
 
-- **Easiest:** double-click `cmd\uninstall.cmd`. Other AutoRun commands are kept.
-- **Manually with regedit:** open `HKEY_CURRENT_USER\Software\Microsoft\Command Processor`, double-click
-  `AutoRun` and remove the `(if exist "...gitwrapper-init.cmd" call "...gitwrapper-init.cmd")` part
-  (and the ` & ` after it). If nothing else is left, delete the `AutoRun` value.
-- **With one command** (deletes the whole AutoRun value, including other tools' entries):
-
-  ```bat
-  reg delete "HKCU\Software\Microsoft\Command Processor" /v AutoRun /f
-  ```
-
-New Command Prompt windows now start without GitWrapper.
-
-### Bash
-
-```bash
-bash ~/GitWrapper/bash/install.sh --uninstall
+```powershell
+irm https://raw.githubusercontent.com/humafyre/GitWrapper/main/uninstall.ps1 | iex
 ```
 
-Then open a new terminal. (If the installer created `~/.bash_profile`, it is left in place. It is harmless.)
+```bash
+curl -fsSL https://raw.githubusercontent.com/humafyre/GitWrapper/main/uninstall.sh | bash
+```
 
-Finally, delete the `GitWrapper` folder if you no longer need it.
+**Manually:**
+
+1. **cmd:** double-click `cmd\uninstall.cmd`, **or** in regedit open
+   `HKEY_CURRENT_USER\Software\Microsoft\Command Processor`, double-click `AutoRun` and remove the
+   `(if exist "...gitwrapper-init.cmd" call "...gitwrapper-init.cmd")` part (and the ` & ` after it).
+   If nothing else is left, delete the `AutoRun` value.
+2. **Bash:** `bash ~/.gitwrapper/bash/register.sh --uninstall`
+   (or delete the `# >>> GitWrapper >>>` ... `# <<< GitWrapper <<<` block from `~/.bashrc`).
+3. Delete the `.gitwrapper` folder.
+
+Your personal files `.gitwrapper_aliases.doskey` / `.gitwrapper_aliases.sh` are not deleted; remove them
+yourself if you no longer need them. Close open Command Prompt / Git Bash windows to finish.
 
 ---
 
 ## Troubleshooting
+
+### Installing
+
+**`irm : The request was aborted: Could not create SSL/TLS secure channel.`**
+Older Windows PowerShell versions do not enable TLS 1.2 by default. Run this first, in the same window:
+`[Net.ServicePointManager]::SecurityProtocol = 'Tls12'`
+
+**"... already exists and is not a GitWrapper folder."**
+The installer never deletes a folder it did not create. Move that folder away, or pick another install
+folder with `GITWRAPPER_DIR` (see [Installer options](#installer-options)).
+
+**"Could not update (local changes in ...?)."**
+Files inside `.gitwrapper` were edited, so `git pull` refused to overwrite them. Move your changes to the
+[personal files](#adding-your-own-shorthands), then put them aside with
+`git -C "%USERPROFILE%\.gitwrapper" stash` and run the installer again.
+
+**"Could not set up cmd.exe" / scripts are blocked / company-managed PC.**
+Your PC restricts PowerShell. Use [Option B: Manual install with Registry Editor](#option-b-manual-install-with-registry-editor).
+
+**"Git Bash not found - skipping it".**
+Git Bash is not in a standard location. Set it up from Git Bash with
+`bash ~/.gitwrapper/bash/register.sh`, or run the `curl ... | bash` one-liner inside Git Bash.
+
+### Using
 
 **The prompt shows `←[32m`-style garbage instead of colours.**
 Your console does not understand colour codes (Windows 7/8, or the legacy console is switched on).
@@ -525,26 +622,22 @@ interactive cmd window**. In scripts, write the full `git ...` command.
 **The branch in the prompt is out of date.**
 Type `cd` and press <kbd>Enter</kbd>. See [When it updates](#when-it-updates).
 
-**`install.cmd` fails with "running scripts is disabled" or a policy error.**
-PowerShell scripts are blocked on your PC (often by company policy). Use
-[2.3 Install manually with Registry Editor](#23-install-manually-with-registry-editor-regedit).
-
 **I also use Anaconda / Clink / another tool that uses AutoRun.**
-The installer keeps the existing command and runs GitWrapper first. Check the combined value with
+GitWrapper keeps the existing command and runs first. Check the combined value with
 `reg query "HKCU\Software\Microsoft\Command Processor" /v AutoRun`. Clink can draw its own prompt
 on top of ours; set `GITWRAPPER_NO_PROMPT=1` if you prefer Clink's prompt.
 
 **Git Bash says `$'\r': command not found` or `syntax error near unexpected token`.**
-The `.sh` file got Windows (CRLF) line endings, e.g. after editing it in an editor that converted them.
-Fix it in Git Bash with `dos2unix ~/GitWrapper/bash/*.sh`.
+A `.sh` file got Windows (CRLF) line endings, e.g. after editing it in an editor that converted them.
+Fix it in Git Bash with `dos2unix ~/.gitwrapper/bash/*.sh ~/.gitwrapper_aliases.sh`.
 
 **cmd prints "The system cannot find the batch label specified".**
 The `.cmd` files lost their Windows (CRLF) line endings, e.g. because they were copied one by one from
-a Linux machine. Clone the repository or download the ZIP again; `.gitattributes` gives them the right endings.
+a Linux machine. Run the installer again; `.gitattributes` gives them the right endings.
 
 **On Linux, `gs` now runs `git status` instead of Ghostscript (or `gm` instead of GraphicsMagick).**
 Aliases only exist in interactive shells, so scripts are not affected. To run the real program, type
-`\gs` or `command gs`, or delete that alias line from `bash/git-aliases.sh`.
+`\gs` or `command gs`, or override it in `~/.gitwrapper_aliases.sh` with `unalias gs`.
 
 **Does this slow cmd down?**
 Barely. Opening a window and each prompt refresh run one or two quick git commands (tens of milliseconds).
@@ -554,19 +647,29 @@ The hidden `cmd /c` processes started by build tools and editors skip GitWrapper
 
 ## How it works under the hood
 
-1. **AutoRun.** cmd.exe runs the command in
-   `HKCU\Software\Microsoft\Command Processor\AutoRun` every time it starts. GitWrapper puts
-   `(if exist "...\gitwrapper-init.cmd" call "...\gitwrapper-init.cmd")` there.
-2. **Skipping non-interactive shells.** AutoRun also fires for every hidden `cmd /c ...` that programs
+1. **Installers.** `install.ps1` / `install.sh` download GitWrapper into `.gitwrapper` (a `git clone`, or the
+   GitHub `.zip` / `.tar.gz` when git is missing) and then run the two register scripts below. They are
+   written for piping:
+   - The PowerShell one runs inside its own script block, so nothing leaks into your session. It never
+     calls `exit`, which would close your window. It runs `register.ps1` as a script block, which works
+     even where `.ps1` files are blocked.
+   - The bash one does nothing until its last line, so a download that is cut off half-way cannot run half
+     a script.
+   - Both refuse to replace a folder that is not GitWrapper's.
+2. **AutoRun.** cmd.exe runs the command in `HKCU\Software\Microsoft\Command Processor\AutoRun` every time
+   it starts. `cmd\register.ps1` puts
+   `(if exist "...\gitwrapper-init.cmd" call "...\gitwrapper-init.cmd")` in front of whatever is already there.
+3. **Skipping non-interactive shells.** AutoRun also fires for every hidden `cmd /c ...` that programs
    start (build tools, editors, `FOR /F` loops). `gitwrapper-init.cmd` looks at `%CMDCMDLINE%` and exits
    right away when it contains `/c`, so those keep working as before and stay fast.
-3. **Shorthands.** `gitwrapper-init.cmd` sets `GITWRAPPER_HOME` and loads `aliases.doskey` with
-   `doskey /macrofile=...`. Each macro looks like
+4. **Shorthands.** `gitwrapper-init.cmd` sets `GITWRAPPER_HOME`, loads `aliases.doskey` and then your
+   personal `.gitwrapper_aliases.doskey` with `doskey /macrofile=...`. Each macro looks like
    `gs=git status $* & call "%GITWRAPPER_HOME%\cmd\git-prompt.cmd"`, so after git runs the prompt is rebuilt.
-4. **Prompt.** `git-prompt.cmd` asks git for the branch (`git symbolic-ref --short -q HEAD`). On a detached
+5. **Prompt.** `git-prompt.cmd` asks git for the branch (`git symbolic-ref --short -q HEAD`). On a detached
    HEAD it falls back to `git describe --tags --exact-match HEAD`, then `git rev-parse --short HEAD`.
    It checks the `.git` folder for `MERGE_HEAD`, `rebase-merge`, `CHERRY_PICK_HEAD`, ... just like Git
    Bash's `__git_ps1`. Then it writes everything into the `PROMPT` variable with ANSI colours. It keeps
    git's exit code, so `echo %ERRORLEVEL%` after a shorthand still shows git's result.
-5. **Bash.** `bash/git-aliases.sh` defines plain `alias`es and registers git's own completion functions
-   for them with `__git_complete`. Nothing else in your shell is changed.
+6. **Bash.** `bash/register.sh` adds one block to `~/.bashrc` that loads `bash/git-aliases.sh`. That file
+   defines plain `alias`es, registers git's own completion functions for them with `__git_complete`, and
+   finally loads your personal `~/.gitwrapper_aliases.sh`.

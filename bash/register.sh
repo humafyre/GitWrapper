@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  GitWrapper - bash/install.sh
+#  GitWrapper - bash/register.sh
 #
 #  Adds a small block to ~/.bashrc that loads bash/git-aliases.sh, or removes
 #  it again. Safe to run more than once; re-run it after moving the folder.
+#  Called by the one-line installers (install.sh / install.ps1 in the
+#  repository root), but can also be run on its own.
 #
 #  Usage:
-#      bash install.sh               install
-#      bash install.sh --uninstall   remove
+#      bash register.sh               install
+#      bash register.sh --uninstall   remove
 #
 #  Set GITWRAPPER_BASHRC to use a different startup file than ~/.bashrc.
 # =============================================================================

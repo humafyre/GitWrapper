@@ -78,15 +78,17 @@ alias gstl='git stash list'
 # --- Tags --------------------------------------------------------------------
 alias gt='git tag'
 
-# --- Add your own shorthands below this line ---------------------------------
-
+# --- Your own shorthands -----------------------------------------------------
+# Put them in ~/.gitwrapper_aliases.sh (loaded at the end of this file). It
+# survives updates and can override any shorthand defined here.
 
 # =============================================================================
 #  Tab completion for the shorthands (e.g. "gco fe<TAB>" -> "gco feature")
 # =============================================================================
+# Bash only (zsh can source this file for the aliases, but not this part).
 # Git Bash loads git's completion script before ~/.bashrc. On Linux / macOS it
 # is usually loaded lazily, so load it now if it is not there yet.
-if ! declare -F __git_complete >/dev/null 2>&1; then
+if [ -n "${BASH_VERSION:-}" ] && ! declare -F __git_complete >/dev/null 2>&1; then
   for _gw_file in \
     /usr/share/bash-completion/completions/git \
     /etc/bash_completion.d/git \
@@ -104,7 +106,7 @@ if ! declare -F __git_complete >/dev/null 2>&1; then
   unset _gw_file
 fi
 
-if declare -F __git_complete >/dev/null 2>&1; then
+if [ -n "${BASH_VERSION:-}" ] && declare -F __git_complete >/dev/null 2>&1; then
   # Register completion only if this git version has the function.
   _gw_complete() { declare -F "$2" >/dev/null 2>&1 && __git_complete "$1" "$2"; }
 
@@ -148,4 +150,10 @@ if declare -F __git_complete >/dev/null 2>&1; then
   _gw_complete gt    _git_tag
 
   unset -f _gw_complete
+fi
+
+# --- Personal shorthands (optional) ------------------------------------------
+if [ -f "$HOME/.gitwrapper_aliases.sh" ]; then
+  # shellcheck disable=SC1091
+  . "$HOME/.gitwrapper_aliases.sh"
 fi

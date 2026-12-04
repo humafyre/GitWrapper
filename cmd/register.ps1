@@ -13,24 +13,32 @@
     Running it again is safe: an older GitWrapper entry (e.g. from a previous
     folder) is replaced, never duplicated.
 
+    Called by cmd\install.cmd, cmd\uninstall.cmd and the one-line installers
+    (install.ps1 / install.sh in the repository root).
+
 .PARAMETER Uninstall
     Remove GitWrapper from AutoRun instead of adding it.
 
-.EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1
+.PARAMETER InitScript
+    Full path of gitwrapper-init.cmd. Defaults to the one next to this file.
+    Needed only when this script is run as a script block (no file path).
 
 .EXAMPLE
-    powershell -NoProfile -ExecutionPolicy Bypass -File install.ps1 -Uninstall
+    powershell -NoProfile -ExecutionPolicy Bypass -File register.ps1
+
+.EXAMPLE
+    powershell -NoProfile -ExecutionPolicy Bypass -File register.ps1 -Uninstall
 #>
 [CmdletBinding()]
 param(
-    [switch]$Uninstall
+    [switch]$Uninstall,
+    [string]$InitScript
 )
 
 $ErrorActionPreference = 'Stop'
 
 $subKey     = 'Software\Microsoft\Command Processor'
-$initScript = Join-Path $PSScriptRoot 'gitwrapper-init.cmd'
+$initScript = if ($InitScript) { $InitScript } else { Join-Path $PSScriptRoot 'gitwrapper-init.cmd' }
 
 # The parentheses let this entry sit safely next to other AutoRun commands
 # joined with "&" (an IF without them would swallow everything after it).

@@ -25,8 +25,10 @@ endlocal
 rem --- Locate GitWrapper (the folder above this script) ----------------------
 for %%I in ("%~dp0..") do set "GITWRAPPER_HOME=%%~fI"
 
-rem --- 1. Git shorthands ------------------------------------------------------
+rem --- 1. Git shorthands, then your personal ones (kept outside this folder so
+rem        updates never overwrite them) --------------------------------------
 doskey /macrofile="%GITWRAPPER_HOME%\cmd\aliases.doskey"
+if exist "%USERPROFILE%\.gitwrapper_aliases.doskey" doskey /macrofile="%USERPROFILE%\.gitwrapper_aliases.doskey"
 
 rem --- 2. Prompt with the current git branch ---------------------------------
 call "%GITWRAPPER_HOME%\cmd\git-prompt.cmd"
