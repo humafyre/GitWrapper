@@ -1,0 +1,9 @@
+# Windows scripts need CRLF line endings: cmd.exe can misbehave on LF-only
+# batch files (broken labels / GOTO).
+*.cmd     text eol=crlf
+*.bat     text eol=crlf
+*.doskey  text eol=crlf
+*.ps1     text eol=crlf
+
+# Bash scripts need LF line endings: CRLF causes "$'\r': command not found".
+*.sh      text eol=lf
