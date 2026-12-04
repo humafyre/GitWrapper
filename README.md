@@ -347,9 +347,11 @@ Everything you type after a shorthand is passed on to git:
 
 **General**
 
-| Shorthand | Runs  |
-| --------- | ----- |
-| `g`       | `git` |
+| Shorthand      | Runs                                                       |
+| -------------- | ---------------------------------------------------------- |
+| `g`            | `git`                                                      |
+| `ghelp`        | lists all shorthands (this table) in the terminal          |
+| `ghelp TEXT`   | lists only shorthands matching `TEXT`, e.g. `ghelp push`   |
 
 **Status, staging and committing**
 
